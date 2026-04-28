@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🏆 GRAND PRIZE GP - Carrera de Autos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap');
+
+  /* FONDO COMPLETAMENTE TRANSPARENTE */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  html, body {
+    background: transparent !important;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: transparent !important;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: transparent !important;
+  }
+
+  .header {
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    border-bottom: 1px solid rgba(212,175,55,0.3);
+    padding: 4px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .logo-icon {
+    font-size: 18px;
+    filter: drop-shadow(0 1px 2px rgba(212,175,55,0.5));
+  }
+
+  .logo-text {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    background: linear-gradient(135deg, #f5e6a3 0%, #d4af37 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-transform: uppercase;
+  }
+
+  .winners-panel {
+    display: flex;
+    gap: 12px;
+    background: rgba(0,0,0,0.5);
+    padding: 5px 15px;
+    border-radius: 40px;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(212,175,55,0.3);
+    justify-content: center;
+    min-width: 200px;
+  }
+
+  .winner-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 30px;
+    animation: fadeInUp 0.4s ease-out;
+  }
+
+  .winner-card.first {
+    background: linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.15));
+    border-left: 2px solid #FFD700;
+  }
+
+  .winner-card.second {
+    background: linear-gradient(135deg, rgba(192,192,192,0.3), rgba(192,192,192,0.15));
+    border-left: 2px solid #C0C0C0;
+  }
+
+  .winner-card.third {
+    background: linear-gradient(135deg, rgba(205,127,50,0.3), rgba(205,127,50,0.15));
+    border-left: 2px solid #CD7F32;
+  }
+
+  .winner-medal { font-size: 14px; }
+  .winner-name { font-size: 9px; font-weight: 600; color: #f0e6d0; }
+  .winner-count { font-size: 10px; font-weight: 800; color: #d4af37; background: rgba(0,0,0,0.5); padding: 0px 5px; border-radius: 15px; }
+  .winner-trophy { font-size: 10px; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .race-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+    background: transparent !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* PISTA COMPLETAMENTE TRANSPARENTE SIN NINGÚN FONDO */
+  .track {
+    display: flex;
+    align-items: center;
+    background: transparent !important;
+    margin: 0;
+    overflow: hidden;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .lane-number {
+    width: 15px;
+    text-align: center;
+    font-size: 0px;
+    color: transparent;
+    background: transparent;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .country-name { display: none; }
+
+  .racing-lane {
+    flex: 1;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+  }
+
+  /* Barra de progreso casi invisible */
+  .progress-track {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(212,175,55,0.12), rgba(212,175,55,0.03));
+    width: 0%;
+    transition: width 0.05s linear;
+    pointer-events: none;
+  }
+
+  .vehicle-container {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    transition: left 0.05s linear;
+    z-index: 10;
+    will-change: left;
+  }
+
+  .custom-flag {
+    width: 18px;
+    height: 12px;
+    border-radius: 2px;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+    position: relative;
+    background-size: cover;
+  }
+
+  .vehicle {
+    font-size: 28px;
+    display: inline-block;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+    flex-shrink: 0;
+    line-height: 1;
+    transform: scaleX(-1);
+    transition: filter 0.1s ease;
+  }
+
+  .vehicle-container.brillante .vehicle {
+    filter: drop-shadow(0 0 12px #ffd700) drop-shadow(0 0 6px #ffaa00) brightness(1.3);
+    transform: scaleX(-1) scale(1.1);
+    transition: all 0.1s ease;
+  }
+
+  .vehicle-container.leader .vehicle {
+    filter: drop-shadow(0 0 8px rgba(212,175,55,0.9)) drop-shadow(0 0 3px gold);
+  }
+
+  .vehicle-container.leader.brillante .vehicle {
+    filter: drop-shadow(0 0 15px gold) drop-shadow(0 0 8px #ffaa00) brightness(1.4);
+  }
+
+  /* Banderas */
+  .custom-flag.chile-flag {
+    position: relative;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+  .custom-flag.chile-flag::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background: #D52B1E;
+  }
+  .custom-flag.chile-flag::after {
+    content: '★';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 35%;
+    height: 50%;
+    background: #0039A6;
+    color: white;
+    font-size: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: normal;
+  }
+
+  .custom-flag.argentina-flag {
+    position: relative;
+    background: linear-gradient(180deg, #74ACDF 0%, #74ACDF 33%, #FFFFFF 33%, #FFFFFF 66%, #74ACDF 66%, #74ACDF 100%);
+  }
+  .custom-flag.argentina-flag::after {
+    content: '☀️';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 5px;
+    color: #C5A046;
+    text-shadow: 0 0 1px #8B6914;
+  }
+
+  .custom-flag.cuba-flag {
+    position: relative;
+    background: repeating-linear-gradient(180deg, #002A8F 0px, #002A8F 3px, #FFFFFF 3px, #FFFFFF 6px);
+  }
+  .custom-flag.cuba-flag::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 100%;
+    background: #D52B1E;
+    clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+  }
+  .custom-flag.cuba-flag::after {
+    content: '★';
+    position: absolute;
+    top: 50%;
+    left: 20%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 6px;
+    font-weight: normal;
+    z-index: 2;
+  }
+
+  .custom-flag.brazil-flag {
+    position: relative;
+    background: #009C3B;
+    overflow: hidden;
+  }
+  .custom-flag.brazil-flag::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 70%;
+    height: 70%;
+    background: #FFDF00;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .custom-flag.brazil-flag::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 45%;
+    height: 45%;
+    background: #002776;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .custom-flag.costarica-flag {
+    background: linear-gradient(180deg, 
+      #002B7F 0%, #002B7F 20%,
+      #FFFFFF 20%, #FFFFFF 40%,
+      #CE1126 40%, #CE1126 60%,
+      #FFFFFF 60%, #FFFFFF 80%,
+      #002B7F 80%, #002B7F 100%);
+  }
+
+  .custom-flag.panama-flag {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 0;
+  }
+  .custom-flag.panama-flag .quarter1 { position: absolute; top: 0; left: 0; width: 50%; height: 50%; background: #FFFFFF; }
+  .custom-flag.panama-flag .quarter2 { position: absolute; top: 0; right: 0; width: 50%; height: 50%; background: #D21034; }
+  .custom-flag.panama-flag .quarter3 { position: absolute; bottom: 0; left: 0; width: 50%; height: 50%; background: #005293; }
+  .custom-flag.panama-flag .quarter4 { position: absolute; bottom: 0; right: 0; width: 50%; height: 50%; background: #FFFFFF; }
+  .custom-flag.panama-flag::before {
+    content: '★';
+    position: absolute;
+    top: 25%;
+    left: 25%;
+    transform: translate(-50%, -50%);
+    color: #005293;
+    font-size: 4px;
+    z-index: 2;
+  }
+  .custom-flag.panama-flag::after {
+    content: '★';
+    position: absolute;
+    bottom: 25%;
+    right: 25%;
+    transform: translate(50%, 50%);
+    color: #D21034;
+    font-size: 4px;
+    z-index: 2;
+  }
+
+  .custom-flag.honduras-flag {
+    background: linear-gradient(180deg, 
+      #0077A8 0%, #0077A8 33.33%,
+      #FFFFFF 33.33%, #FFFFFF 66.66%,
+      #0077A8 66.66%, #0077A8 100%);
+  }
+
+  .custom-flag.uruguay-flag {
+    background: repeating-linear-gradient(180deg, 
+      #FFFFFF 0px, #FFFFFF 1.1px,
+      #74ACDF 1.1px, #74ACDF 2.2px);
+  }
+
+  .custom-flag.usa-flag {
+    background: repeating-linear-gradient(180deg, 
+      #D52B1E 0px, #D52B1E 1px,
+      #FFFFFF 1px, #FFFFFF 2px);
+  }
+  .custom-flag.usa-flag::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 50%;
+    background: #002868;
+  }
+
+  .finish-line {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 18px;
+    height: 100%;
+    background: repeating-linear-gradient(180deg, #fff 0px, #fff 6px, #000 6px, #000 12px);
+    opacity: 0.9;
+    z-index: 5;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .controls {
+    padding: 5px 15px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    border-top: 1px solid rgba(212,175,55,0.3);
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    padding: 5px 20px;
+    border: none;
+    border-radius: 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #d4af37 0%, #b8942e 100%);
+    color: #0a0e1a;
+    box-shadow: 0 2px 8px rgba(212,175,55,0.3);
+  }
+
+  .btn-start:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-reset { background: rgba(30,30,50,0.9); color: #e0e0e0; border: 1px solid rgba(212,175,55,0.3); }
+  .btn-reset:hover { background: rgba(50,50,70,0.9); transform: translateY(-2px); }
+  .btn:active { transform: translateY(1px); }
+
+  .toast-message {
+    position: fixed;
+    top: 55px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(0,0,0,0.8);
+    border: 1px solid #d4af37;
+    border-radius: 60px;
+    padding: 4px 14px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #d4af37;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+  }
+
+  .toast-message.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @keyframes moveVehicle {
+    0% { transform: scaleX(-1) translateY(0px); }
+    25% { transform: scaleX(-1) translateY(-2px); }
+    50% { transform: scaleX(-1) translateY(2px); }
+    75% { transform: scaleX(-1) translateY(-1px); }
+    100% { transform: scaleX(-1) translateY(0px); }
+  }
+
+  .vehicle {
+    animation: moveVehicle 0.2s infinite ease-in-out;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo-icon">🏆</div>
+      <div class="logo-text">GRAND PRIZE GP</div>
+    </div>
+    <div id="winnersPanel" class="winners-panel">
+      <span style="color: rgba(255,255,255,0.5); font-size: 9px;">✨ ESPERANDO GANADORES ✨</span>
+    </div>
+  </div>
+
+  <div id="raceContainer" class="race-container"></div>
+
+  <div class="controls">
+    <button class="btn btn-start" id="startBtn">🏁 INICIAR MOVIMIENTO AUTOMÁTICO</button>
+    <button class="btn btn-reset" id="resetBtn">🔄 RESET TROFEOS</button>
+  </div>
+</div>
+
+<div id="toastMessage" class="toast-message"></div>
+
+<script>
+const COUNTRIES = [
+  { name: 'PERÚ', key: '1', colors: ['#D91023', '#FFFFFF', '#D91023'], type: 'vertical' },
+  { name: 'CHILE', key: '2', type: 'chile' },
+  { name: 'ECUADOR', key: '3', colors: ['#FFD700', '#0033A0', '#D91023'], type: 'horizontal3' },
+  { name: 'MÉXICO', key: '4', colors: ['#006847', '#FFFFFF', '#CE1126'], type: 'vertical' },
+  { name: 'VENEZUELA', key: '5', colors: ['#FFD700', '#0033A0', '#D91023'], type: 'horizontal3' },
+  { name: 'BOLIVIA', key: '6', colors: ['#D91023', '#FFD700', '#008000'], type: 'horizontal3' },
+  { name: 'ESTADOS UNIDOS', key: '7', type: 'usa' },
+  { name: 'COLOMBIA', key: '8', colors: ['#FFD700', '#0033A0', '#D91023'], type: 'horizontal3' },
+  { name: 'ARGENTINA', key: '9', type: 'argentina' },
+  { name: 'BRASIL', key: '0', type: 'brazil' },
+  { name: 'COSTA RICA', key: 'q', type: 'costarica' },
+  { name: 'PANAMÁ', key: 'w', type: 'panama' },
+  { name: 'GUATEMALA', key: 'e', colors: ['#4997D0', '#FFFFFF', '#4997D0'], type: 'vertical' },
+  { name: 'HONDURAS', key: 'r', type: 'honduras' },
+  { name: 'EL SALVADOR', key: 't', colors: ['#1F3A6F', '#FFFFFF', '#1F3A6F'], type: 'horizontal3' },
+  { name: 'PARAGUAY', key: 'y', colors: ['#D91023', '#FFFFFF', '#0033A0'], type: 'horizontal3' },
+  { name: 'URUGUAY', key: 'u', type: 'uruguay' },
+  { name: 'CUBA', key: 'i', type: 'cuba' }
+];
+
+let worker = null;
+let autoMove = false;
+let runners = [];
+let winsCounter = {};
+
+let audioCtx = null;
+function playFinishSound() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    oscillator.frequency.value = 880;
+    gainNode.gain.value = 0.3;
+    oscillator.start();
+    gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.8);
+    oscillator.stop(audioCtx.currentTime + 0.8);
+    setTimeout(() => {
+      const osc2 = audioCtx.createOscillator();
+      const gain2 = audioCtx.createGain();
+      osc2.connect(gain2);
+      gain2.connect(audioCtx.destination);
+      osc2.frequency.value = 1100;
+      gain2.gain.value = 0.25;
+      osc2.start();
+      gain2.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.5);
+      osc2.stop(audioCtx.currentTime + 0.5);
+    }, 150);
+  } catch(e) {}
+}
+
+function getTrackWidth() {
+  const lane = document.querySelector('.racing-lane');
+  if (!lane) return 350;
+  return lane.offsetWidth - 22;
+}
+
+function updateTrackWidth() {
+  if (worker && autoMove) {
+    const trackWidth = getTrackWidth();
+    worker.postMessage({ type: 'UPDATE_WIDTH', width: trackWidth });
+  }
+}
+
+window.addEventListener('resize', () => updateTrackWidth());
+
+function getFlagClass(country) {
+  if (country.type === 'chile') return 'chile-flag';
+  if (country.type === 'argentina') return 'argentina-flag';
+  if (country.type === 'cuba') return 'cuba-flag';
+  if (country.type === 'brazil') return 'brazil-flag';
+  if (country.type === 'costarica') return 'costarica-flag';
+  if (country.type === 'panama') return 'panama-flag';
+  if (country.type === 'honduras') return 'honduras-flag';
+  if (country.type === 'uruguay') return 'uruguay-flag';
+  if (country.type === 'usa') return 'usa-flag';
+  return null;
+}
+
+function getFlagStyle(country) {
+  if (country.type === 'vertical') {
+    return `background: linear-gradient(90deg, ${country.colors[0]} 0%, ${country.colors[0]} 33%, ${country.colors[1]} 33%, ${country.colors[1]} 66%, ${country.colors[2]} 66%, ${country.colors[2]} 100%);`;
+  } else if (country.type === 'horizontal2') {
+    return `background: linear-gradient(180deg, ${country.colors[0]} 0%, ${country.colors[0]} 50%, ${country.colors[1]} 50%, ${country.colors[1]} 100%);`;
+  } else if (country.type === 'horizontal3') {
+    return `background: linear-gradient(180deg, ${country.colors[0]} 0%, ${country.colors[0]} 33%, ${country.colors[1]} 33%, ${country.colors[1]} 66%, ${country.colors[2]} 66%, ${country.colors[2]} 100%);`;
+  } else if (country.type === 'quartered') {
+    return `background: linear-gradient(135deg, ${country.colors[0]} 0%, ${country.colors[0]} 50%, ${country.colors[1]} 50%, ${country.colors[1]} 100%);`;
+  }
+  return '';
+}
+
+function updateWinnersPanel() {
+  const panel = document.getElementById('winnersPanel');
+  if (!panel) return;
+  const winnersWithCount = [];
+  for (const countryName in winsCounter) {
+    winnersWithCount.push({ name: countryName, count: winsCounter[countryName] });
+  }
+  winnersWithCount.sort((a, b) => b.count - a.count);
+  const top3 = winnersWithCount.slice(0, 3);
+  if (top3.length === 0) {
+    panel.innerHTML = '<span style="color: rgba(255,255,255,0.5); font-size: 9px;">✨ ESPERANDO GANADORES ✨</span>';
+    return;
+  }
+  const medals = ['🥇', '🥈', '🥉'];
+  panel.innerHTML = top3.map((winner, idx) => {
+    let medalClass = idx === 0 ? 'first' : (idx === 1 ? 'second' : 'third');
+    return `<div class="winner-card ${medalClass}">
+        <span class="winner-medal">${medals[idx]}</span>
+        <span class="winner-name">${winner.name}</span>
+        <span class="winner-count">${winner.count}</span>
+        <span class="winner-trophy">🏆</span>
+      </div>`;
+  }).join('');
+}
+
+function addWinner(winnerName) {
+  winsCounter[winnerName] = (winsCounter[winnerName] || 0) + 1;
+  updateWinnersPanel();
+  playFinishSound();
+}
+
+function clearWinners() {
+  winsCounter = {};
+  updateWinnersPanel();
+}
+
+function aplicarBrillo(index) {
+  if (!runners[index]) return;
+  const vehicleContainer = runners[index].container;
+  if (!vehicleContainer) return;
+  vehicleContainer.classList.add('brillante');
+  setTimeout(() => vehicleContainer.classList.remove('brillante'), 200);
+}
+
+function build() {
+  const container = document.getElementById('raceContainer');
+  container.innerHTML = '';
+  runners = [];
+
+  COUNTRIES.forEach((country, i) => {
+    const track = document.createElement('div');
+    track.className = 'track';
+    let flagHtml = '';
+    const flagClass = getFlagClass(country);
+    if (flagClass === 'panama-flag') {
+      flagHtml = `<div class="custom-flag panama-flag">
+        <div class="quarter1"></div>
+        <div class="quarter2"></div>
+        <div class="quarter3"></div>
+        <div class="quarter4"></div>
+      </div>`;
+    } else if (flagClass) {
+      flagHtml = `<div class="custom-flag ${flagClass}"></div>`;
+    } else {
+      flagHtml = `<div class="custom-flag" style="${getFlagStyle(country)}"></div>`;
+    }
+    track.innerHTML = `
+      <div class="lane-number"></div>
+      <div class="country-name"></div>
+      <div class="racing-lane" id="lane${i}">
+        <div class="progress-track" id="pb${i}"></div>
+        <div class="vehicle-container" id="vehicleContainer${i}" style="left:2px">
+          ${flagHtml}
+          <span class="vehicle">🏎️</span>
+        </div>
+        <div class="finish-line"></div>
+      </div>
+    `;
+    container.appendChild(track);
+    runners.push({
+      container: document.getElementById('vehicleContainer' + i),
+      pb: document.getElementById('pb' + i),
+      name: country.name,
+      key: country.key,
+      pos: 2
+    });
+  });
+}
+
+function startWorker() {
+  if (worker) worker.terminate();
+  const trackWidth = getTrackWidth();
+  const workerCode = `
+    let positions = new Array(${COUNTRIES.length}).fill(2);
+    let speeds = [];
+    let autoMove = false;
+    let trackWidth = ${trackWidth};
+    let intervalId = null;
+    for (let i = 0; i < ${COUNTRIES.length}; i++) {
+      speeds.push(0.5 + Math.random() * 0.6);
+    }
+    function updateLoop() {
+      const finishThreshold = trackWidth - 2;
+      let winners = [];
+      for (let i = 0; i < positions.length; i++) {
+        let newPos = positions[i];
+        if (autoMove) {
+          let advance = speeds[i] * 0.9;
+          newPos = positions[i] + advance;
+        }
+        if (newPos >= finishThreshold) {
+          winners.push("${COUNTRIES.map(c => c.name).join(',')}".split(',')[i]);
+          positions[i] = 2;
+          speeds[i] = 0.5 + Math.random() * 0.6;
+        } else if (autoMove) {
+          positions[i] = newPos;
+        }
+      }
+      if (autoMove) {
+        self.postMessage({ type: 'UPDATE', positions: positions, winners: winners });
+      } else if (winners.length > 0) {
+        self.postMessage({ type: 'UPDATE', positions: positions, winners: winners });
+      }
+    }
+    self.onmessage = function(e) {
+      if (e.data.type === 'START_AUTO') {
+        autoMove = true;
+        if (intervalId) clearInterval(intervalId);
+        intervalId = setInterval(updateLoop, 50);
+      }
+      if (e.data.type === 'STOP_AUTO') {
+        autoMove = false;
+        if (intervalId) { clearInterval(intervalId); intervalId = null; }
+      }
+      if (e.data.type === 'RESET') {
+        positions.fill(2);
+        for (let i = 0; i < speeds.length; i++) speeds[i] = 0.5 + Math.random() * 0.6;
+      }
+      if (e.data.type === 'UPDATE_WIDTH') { trackWidth = e.data.width; }
+      if (e.data.type === 'MOVE_MANUAL') {
+        const finishThreshold = trackWidth - 2;
+        let newPos = positions[e.data.index] + e.data.advance;
+        let winners = [];
+        if (newPos >= finishThreshold) {
+          winners.push("${COUNTRIES.map(c => c.name).join(',')}".split(',')[e.data.index]);
+          positions[e.data.index] = 2;
+          speeds[e.data.index] = 0.5 + Math.random() * 0.6;
+        } else {
+          positions[e.data.index] = newPos;
+        }
+        self.postMessage({ type: 'UPDATE', positions: positions, winners: winners });
+        if (!autoMove && intervalId === null) { intervalId = setInterval(updateLoop, 50); }
+      }
+    };
+  `;
+  const blob = new Blob([workerCode], { type: 'application/javascript' });
+  const url = URL.createObjectURL(blob);
+  worker = new Worker(url);
+  worker.onmessage = function(e) {
+    if (e.data.type === 'UPDATE') {
+      const currentTrackWidth = getTrackWidth();
+      e.data.positions.forEach((pos, idx) => {
+        if (runners[idx]) {
+          runners[idx].pos = pos;
+          runners[idx].container.style.left = Math.min(pos, currentTrackWidth - 22) + 'px';
+          runners[idx].pb.style.width = Math.min(100, (pos / currentTrackWidth) * 100) + '%';
+        }
+      });
+      if (e.data.winners && e.data.winners.length > 0) {
+        e.data.winners.forEach(winner => {
+          addWinner(winner);
+          launchSimpleConfetti();
+          showMessage(`🏆 ${winner} +1 🏆`, true);
+        });
+      }
+      const sorted = [...runners].sort((a,b) => b.pos - a.pos);
+      runners.forEach(vehicle => {
+        if (sorted[0] === vehicle && vehicle.pos > 5) {
+          vehicle.container.classList.add('leader');
+        } else {
+          vehicle.container.classList.remove('leader');
+        }
+      });
+    }
+  };
+}
+
+function showMessage(msg, isWinner = false) {
+  const toast = document.getElementById('toastMessage');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  toast.style.color = isWinner ? '#d4af37' : '#ffffff';
+  setTimeout(() => toast.classList.remove('show'), 800);
+}
+
+function moveVehicle(index, advanceAmount = null) {
+  if (!worker) {
+    startWorker();
+    setTimeout(() => {
+      let advance = advanceAmount !== null ? advanceAmount : 12;
+      worker.postMessage({ type: 'MOVE_MANUAL', index: index, advance: advance });
+    }, 50);
+  } else {
+    let advance = advanceAmount !== null ? advanceAmount : 12;
+    worker.postMessage({ type: 'MOVE_MANUAL', index: index, advance: advance });
+  }
+  aplicarBrillo(index);
+}
+
+function startAutoRace() {
+  if (autoMove) return;
+  autoMove = true;
+  const startBtn = document.getElementById('startBtn');
+  startBtn.disabled = true;
+  startBtn.textContent = '🏁 CORRIENDO...';
+  showMessage('🏎️ ¡MOVIMIENTO AUTOMÁTICO ACTIVADO! 🏎️', false);
+  if (worker) {
+    worker.postMessage({ type: 'START_AUTO' });
+  } else {
+    startWorker();
+    setTimeout(() => worker.postMessage({ type: 'START_AUTO' }), 100);
+  }
+}
+
+function resetRace() {
+  autoMove = false;
+  if (worker) {
+    worker.postMessage({ type: 'STOP_AUTO' });
+    worker.postMessage({ type: 'RESET' });
+    worker.terminate();
+    worker = null;
+  }
+  clearWinners();
+  runners.forEach((r) => {
+    r.pos = 2;
+    r.container.style.left = '2px';
+    r.pb.style.width = '0%';
+    r.container.classList.remove('leader');
+  });
+  const startBtn = document.getElementById('startBtn');
+  startBtn.disabled = false;
+  startBtn.textContent = '🏁 INICIAR MOVIMIENTO AUTOMÁTICO';
+  showMessage('🏆 TODO REINICIADO 🏆', false);
+}
+
+function launchSimpleConfetti() {
+  for(let i = 0; i < 20; i++) {
+    const conf = document.createElement('div');
+    conf.innerHTML = ['🏆','🎉','🏎️','✨','⭐','🎊'][Math.floor(Math.random()*6)];
+    conf.style.position = 'fixed';
+    conf.style.left = Math.random() * window.innerWidth + 'px';
+    conf.style.top = '-20px';
+    conf.style.fontSize = (Math.random() * 14 + 10) + 'px';
+    conf.style.pointerEvents = 'none';
+    conf.style.zIndex = '999';
+    conf.style.opacity = '0.8';
+    conf.style.transition = 'all 1.2s ease-out';
+    document.body.appendChild(conf);
+    setTimeout(() => {
+      conf.style.transform = `translateY(${window.innerHeight + 50}px) translateX(${(Math.random() - 0.5) * 100}px) rotate(${Math.random() * 360}deg)`;
+      conf.style.opacity = '0';
+    }, 10);
+    setTimeout(() => conf.remove(), 1300);
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  const key = e.key.toLowerCase();
+  const countryIndex = COUNTRIES.findIndex(c => c.key === key);
+  if (countryIndex !== -1) {
+    e.preventDefault();
+    moveVehicle(countryIndex, 12 + Math.random() * 6);
+    showMessage(`🏎️ ${COUNTRIES[countryIndex].name} acelera!`, false);
+  }
+  if (key === 'd') { e.preventDefault(); resetRace(); }
+  if (key === ' ' || key === 'enter') { e.preventDefault(); if (!autoMove) startAutoRace(); }
+});
+
+document.body.addEventListener('click', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}, { once: true });
+
+document.getElementById('startBtn').addEventListener('click', startAutoRace);
+document.getElementById('resetBtn').addEventListener('click', resetRace);
+build();
+</script>
+</body>
+</html>
